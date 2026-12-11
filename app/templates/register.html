@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký - Breast Cancer SVM{% endblock %}
+{% block content %}
+<h1>✨ Tạo tài khoản mới</h1>
+
+{% if error %}
+<div class="alert alert-error">
+    <span>⚠️</span> {{ error }}
+</div>
+{% endif %}
+
+<form method="post" action="/register">
+    <div class="input-group">
+        <label for="username">Tên đăng nhập</label>
+        <div class="input-wrapper">
+            <span class="icon">👤</span>
+            <input type="text" id="username" name="username" placeholder="Tạo tên đăng nhập..." required autofocus>
+        </div>
+    </div>
+    
+    <div class="input-group">
+        <label for="password">Mật khẩu (tối thiểu 6 ký tự)</label>
+        <div class="input-wrapper">
+            <span class="icon">🔒</span>
+            <input type="password" id="password" name="password" placeholder="Tạo mật khẩu..." required minlength="6">
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label for="password2">Xác nhận mật khẩu</label>
+        <div class="input-wrapper">
+            <span class="icon">🔐</span>
+            <input type="password" id="password2" name="password2" placeholder="Nhập lại mật khẩu..." required minlength="6">
+        </div>
+    </div>
+    
+    <button type="submit">Tạo tài khoản 🌟</button>
+</form>
+
+<div class="link">
+    Đã có tài khoản? <a href="/login">Đăng nhập</a>
+</div>
+{% endblock %}

@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block title %}Dự đoán - Breast Cancer SVM{% endblock %}
+
+{% block body %}
+<style>
+    /* Import font chữ hiện đại (nếu base.html chưa có) */
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    /* Nền gradient toàn màn hình */
+    body { 
+        display: block; 
+        background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%); /* Nền xanh tím nhạt sang trọng */
+        background-attachment: fixed;
+        padding: 30px 20px; 
+        margin: 0; 
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #2d3748;
+    }
+
+    .predict-container { max-width: 1200px; margin: 0 auto; }
+    
+    /* Hiệu ứng kính mờ cho các khối */
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    }
+
+    /* --- HEADER --- */
+    .header-bar {
+        padding: 25px 35px;
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 25px;
+    }
+    .header-bar h1 { margin: 0; color: #4c1d95; font-size: 2.2rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .header-bar .subtitle { color: #6b7280; font-size: 1rem; margin-top: 5px; font-weight: 500; }
+    
+    .btn-logout {
+        text-decoration: none; color: #ef4444; font-weight: 700; padding: 10px 20px;
+        border-radius: 10px; background: #fee2e2; transition: all 0.3s ease;
+    }
+    .btn-logout:hover { background: #fecaca; transform: translateY(-2px); }
+    
+    .version-badge {
+        background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+        color: white; padding: 8px 18px; border-radius: 20px; font-size: 0.9rem; font-weight: 700;
+        box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3); margin-left: 15px;
+    }
+
+    /* --- STATS CARDS --- */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 25px; }
+    .stat-card { padding: 20px; border-radius: 16px; transition: transform 0.3s ease; }
+    .stat-card:hover { transform: translateY(-5px); }
+    .stat-card .label { font-size: 0.85rem; color: #6b7280; text-transform: uppercase; font-weight: 800; margin-bottom: 8px; letter-spacing: 0.5px;}
+    .stat-card .value { font-size: 1.8rem; color: #4c1d95; font-weight: 800; }
+
+    /* --- MAIN GRID --- */
+    .main-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: 25px; align-items: start; }
+    
+    .panel { padding: 30px; }
+    .panel-title { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; font-weight: 800; margin-bottom: 25px; color: #1f2937; }
+    
+    /* --- CẢNH BÁO --- */
+    .warning-box {
+        background: #fff1f2; border-left: 5px solid #f43f5e; color: #be123c;
+        padding: 16px; border-radius: 10px; margin-bottom: 25px; font-size: 0.95rem; font-weight: 600;
+        display: flex; align-items: center; gap: 10px;
+    }
+    
+    /* --- NHÓM ĐẶC TRƯNG --- */
+    .group-title {
+        display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; 
+        border-radius: 30px; font-weight: 800; font-size: 0.9rem; margin-bottom: 20px; margin-top: 15px;
+        text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .group-title.mean { background: #e0f2fe; color: #0284c7; }
+    .group-title.error { background: #fef9c3; color: #ca8a04; }
+    .group-title.worst { background: #fee2e2; color: #dc2626; }
+
+    /* --- INPUT GRID --- */
+    .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .input-group label { display: block; font-size: 0.85rem; color: #4b5563; margin-bottom: 8px; font-weight: 700; }
+    .input-group input { 
+        width: 100%; padding: 14px 16px; border: 2px solid #e5e7eb; border-radius: 12px; 
+        font-size: 1rem; font-weight: 500; color: #1f2937; box-sizing: border-box; 
+        background: #f9fafb; transition: all 0.3s ease; font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .input-group input:focus { 
+        outline: none; border-color: #8b5cf6; background: white; 
+        box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15); 
+    }
+    
+    /* --- BUTTONS --- */
+    .btn-row { display: flex; gap: 20px; margin-top: 35px; }
+    .btn-reset { 
+        background: white; color: #4b5563; border: 2px solid #e5e7eb; flex: 1; padding: 16px; 
+        border-radius: 14px; font-weight: 800; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;
+        display: flex; justify-content: center; align-items: center; gap: 8px;
+    }
+    .btn-reset:hover { background: #f3f4f6; border-color: #d1d5db; }
+    
+    .btn-submit { 
+        background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; border: none; flex: 3; 
+        padding: 16px; border-radius: 14px; font-weight: 800; font-size: 1.1rem; cursor: pointer; 
+        transition: all 0.3s ease; box-shadow: 0 8px 20px rgba(109, 40, 217, 0.3);
+        display: flex; justify-content: center; align-items: center; gap: 10px;
+    }
+    .btn-submit:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(109, 40, 217, 0.4); }
+
+    /* --- KẾT QUẢ --- */
+    .result-panel { text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 350px; }
+    .result-box { padding: 25px; border-radius: 16px; margin-top: 20px; position: relative; overflow: hidden; }
+    .result-box::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; }
+    
+    .result-box.malignant { background: #fff1f2; border: 1px solid #fecdd3; color: #be123c; }
+    .result-box.malignant::before { background: #f43f5e; }
+    
+    .result-box.benign { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+    .result-box.benign::before { background: #22c55e; }
+
+    .empty-icon { font-size: 5rem; color: #cbd5e1; margin-bottom: 20px; animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    
+    .error-alert { background:#fee2e2; color:#b91c1c; padding:16px; border-radius:12px; margin-bottom:20px; font-weight:600; border-left:4px solid #ef4444; }
+</style>
+
+<div class="predict-container">
+    <!-- HEADER -->
+    <div class="header-bar glass-panel">
+        <div>
+            <h1>🩺 Breast Cancer SVM</h1>
+            <div class="subtitle">Hệ thống hỗ trợ chẩn đoán AI · 30 đặc trưng tế bào · Mô hình SVM RBF</div>
+        </div>
+        <div style="display: flex; align-items: center;">
+            <a href="/logout" class="btn-logout">Đăng xuất</a>
+            <span class="version-badge">v1.0.0</span>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+        <div class="stat-card glass-panel"><div class="label">🎯 Accuracy</div><div class="value">97.0%</div></div>
+        <div class="stat-card glass-panel"><div class="label">📈 Sensitivity</div><div class="value">97.6%</div></div>
+        <div class="stat-card glass-panel"><div class="label">📊 ROC-AUC</div><div class="value">0.997</div></div>
+        <div class="stat-card glass-panel"><div class="label">⚡ Model</div><div class="value">SVM RBF</div></div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-grid">
+        <!-- FORM -->
+        <div class="glass-panel panel">
+            <div class="panel-title">🧬 Nhập thông số tế bào</div>
+            
+            <div class="warning-box">
+                <span>⚠️</span> <div><strong>Cảnh báo:</strong> Đây là ứng dụng demo giáo dục. Kết quả <strong>KHÔNG</strong> thay thế chẩn đoán y khoa chuyên môn.</div>
+            </div>
+
+            {% if error %}
+            <div class="error-alert">🚨 {{ error }}</div>
+            {% endif %}
+
+            <form method="post" action="/predict">
+                <!-- NHÓM MEAN -->
+                <div class="group-title mean">📏 MEAN (Giá trị trung bình)</div>
+                <div class="input-grid">
+                    <div class="input-group"><label>mean radius</label><input type="number" step="any" name="mean radius" value="17.99" required></div>
+                    <div class="input-group"><label>mean texture</label><input type="number" step="any" name="mean texture" value="10.38" required></div>
+                    <div class="input-group"><label>mean perimeter</label><input type="number" step="any" name="mean perimeter" value="122.8" required></div>
+                    <div class="input-group"><label>mean area</label><input type="number" step="any" name="mean area" value="1001.0" required></div>
+                    <div class="input-group"><label>mean smoothness</label><input type="number" step="any" name="mean smoothness" value="0.1184" required></div>
+                    <div class="input-group"><label>mean compactness</label><input type="number" step="any" name="mean compactness" value="0.2776" required></div>
+                    <div class="input-group"><label>mean concavity</label><input type="number" step="any" name="mean concavity" value="0.3001" required></div>
+                    <div class="input-group"><label>mean concave points</label><input type="number" step="any" name="mean concave points" value="0.1471" required></div>
+                    <div class="input-group"><label>mean symmetry</label><input type="number" step="any" name="mean symmetry" value="0.2419" required></div>
+                    <div class="input-group"><label>mean fractal dimension</label><input type="number" step="any" name="mean fractal dimension" value="0.07871" required></div>
+                </div>
+
+                <!-- NHÓM ERROR -->
+                <div class="group-title error" style="margin-top:30px;">📐 ERROR (Sai số chuẩn)</div>
+                <div class="input-grid">
+                    <div class="input-group"><label>radius error</label><input type="number" step="any" name="radius error" value="1.095" required></div>
+                    <div class="input-group"><label>texture error</label><input type="number" step="any" name="texture error" value="0.9053" required></div>
+                    <div class="input-group"><label>perimeter error</label><input type="number" step="any" name="perimeter error" value="8.589" required></div>
+                    <div class="input-group"><label>area error</label><input type="number" step="any" name="area error" value="153.4" required></div>
+                    <div class="input-group"><label>smoothness error</label><input type="number" step="any" name="smoothness error" value="0.006399" required></div>
+                    <div class="input-group"><label>compactness error</label><input type="number" step="any" name="compactness error" value="0.04904" required></div>
+                    <div class="input-group"><label>concavity error</label><input type="number" step="any" name="concavity error" value="0.05373" required></div>
+                    <div class="input-group"><label>concave points error</label><input type="number" step="any" name="concave points error" value="0.01587" required></div>
+                    <div class="input-group"><label>symmetry error</label><input type="number" step="any" name="symmetry error" value="0.03003" required></div>
+                    <div class="input-group"><label>fractal dimension error</label><input type="number" step="any" name="fractal dimension error" value="0.006193" required></div>
+                </div>
+
+                <!-- NHÓM WORST -->
+                <div class="group-title worst" style="margin-top:30px;">⚠️ WORST (Giá trị xấu nhất)</div>
+                <div class="input-grid">
+                    <div class="input-group"><label>worst radius</label><input type="number" step="any" name="worst radius" value="25.38" required></div>
+                    <div class="input-group"><label>worst texture</label><input type="number" step="any" name="worst texture" value="17.33" required></div>
+                    <div class="input-group"><label>worst perimeter</label><input type="number" step="any" name="worst perimeter" value="184.6" required></div>
+                    <div class="input-group"><label>worst area</label><input type="number" step="any" name="worst area" value="2019.0" required></div>
+                    <div class="input-group"><label>worst smoothness</label><input type="number" step="any" name="worst smoothness" value="0.1622" required></div>
+                    <div class="input-group"><label>worst compactness</label><input type="number" step="any" name="worst compactness" value="0.6656" required></div>
+                    <div class="input-group"><label>worst concavity</label><input type="number" step="any" name="worst concavity" value="0.7119" required></div>
+                    <div class="input-group"><label>worst concave points</label><input type="number" step="any" name="worst concave points" value="0.2654" required></div>
+                    <div class="input-group"><label>worst symmetry</label><input type="number" step="any" name="worst symmetry" value="0.4601" required></div>
+                    <div class="input-group"><label>worst fractal dimension</label><input type="number" step="any" name="worst fractal dimension" value="0.1189" required></div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="reset" class="btn-reset">🔄 Làm mới</button>
+                    <button type="submit" class="btn-submit">🔍 Dự đoán ngay</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- KẾT QUẢ -->
+        <div class="glass-panel panel result-panel">
+            <div class="panel-title" style="justify-content: center;">📊 Kết quả phân tích</div>
+            
+            {% if result %}
+                <div style="font-size: 5rem; margin-bottom: 15px; line-height: 1;">
+                    {% if 'Ác tính' in result.predicted_label %}🚨{% else %}✅{% endif %}
+                </div>
+                <h2 style="color: {% if 'Ác tính' in result.predicted_label %}#be123c{% else %}#15803d{% endif %}; margin-bottom: 20px; font-weight: 800; font-size: 1.5rem;">
+                    {{ result.predicted_label }}
+                </h2>
+                
+                <div class="result-box {% if 'Ác tính' in result.predicted_label %}malignant{% else %}benign{% endif %}">
+                    <div style="font-size: 0.95rem; font-weight: 700; margin-bottom: 5px; opacity: 0.9;">Xác suất Ác tính</div>
+                    <div style="font-size: 2.5rem; font-weight: 800; line-height: 1;">{{ (result.probability_malignant|float * 100)|round(1) }}%</div>
+                </div>
+                
+                <div class="result-box {% if 'Ác tính' in result.predicted_label %}benign{% else %}malignant{% endif %}" style="margin-top: 15px;">
+                    <div style="font-size: 0.95rem; font-weight: 700; margin-bottom: 5px; opacity: 0.9;">Xác suất Lành tính</div>
+                    <div style="font-size: 2.5rem; font-weight: 800; line-height: 1;">{{ (result.probability_benign|float * 100)|round(1) }}%</div>
+                </div>
+                
+                <p style="font-size: 0.85rem; color: #6b7280; margin-top: 25px; font-weight: 500;">{{ result.warning }}</p>
+            {% else %}
+                <div class="empty-icon">🔬</div>
+                <p style="color: #6b7280; font-size: 1.05rem; font-weight: 500; line-height: 1.6;">
+                    Vui lòng nhập các đặc trưng tế bào<br>và bấm <strong style="color:#6d28d9;">Dự đoán ngay</strong> để xem kết quả.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

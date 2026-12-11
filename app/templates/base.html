@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Breast Cancer SVM{% endblock %}</title>
+    <!-- Nhúng font chữ hiện đại -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body {
+            background: linear-gradient(135deg, #d89cf6 0%, #a770ef 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Hiệu ứng kính mờ VIP Pro */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Điểm nhấn trang trí góc thẻ */
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #667eea, #a770ef, #f093fb);
+        }
+
+        h1 { font-size: 1.8rem; margin-bottom: 25px; color: #1a202c; font-weight: 700; text-align: center; }
+        
+        .input-group { margin-bottom: 20px; position: relative; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #4a5568; font-size: 0.9rem; }
+        
+        /* Icon nằm trong ô input */
+        .input-wrapper { position: relative; }
+        .input-wrapper .icon {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            font-size: 1.1rem; color: #a0aec0;
+        }
+        
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 14px 14px 45px; /* Padding trái rộng để chừa chỗ cho icon */
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            color: #2d3748;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #a770ef;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(167, 112, 239, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #a770ef, #cf8bf3);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(167, 112, 239, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(167, 112, 239, 0.6);
+        }
+
+        .link { text-align: center; margin-top: 25px; font-size: 0.95rem; color: #718096; }
+        .link a { color: #6b46c1; text-decoration: none; font-weight: 700; transition: color 0.2s; }
+        .link a:hover { color: #a770ef; text-decoration: underline; }
+
+        /* Thông báo lỗi / thành công */
+        .alert { padding: 14px; border-radius: 10px; margin-bottom: 20px; font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 10px;}
+        .alert-error { background: #fff5f5; color: #c53030; border: 1px solid #fc8181; }
+        .alert-success { background: #f0fff4; color: #276749; border: 1px solid #68d391; }
+    </style>
+</head>
+<body>
+    {% block body %}
+    <!-- Mặc định dùng cho Login/Register -->
+    <div class="glass-card">
+        {% block content %}{% endblock %}
+    </div>
+    {% endblock %}
+</body>
+</html>

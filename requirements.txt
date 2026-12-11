@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+scikit-learn
+joblib
+numpy
+jinja2
+python-multipart
+itsdangerous
+sqlalchemy
+passlib[bcrypt]
