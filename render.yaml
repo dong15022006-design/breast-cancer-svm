@@ -3,4 +3,4 @@ services:
     name: breast-cancer-svm
     env: python
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: python3 -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
